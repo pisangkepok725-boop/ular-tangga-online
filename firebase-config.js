@@ -1,0 +1,1 @@
+window.FB={apiKey:"AIzaSyBwIwBFAjeWWVfdskroyygcE5V2jPQYshw",authDomain:"ular-tangga-de2d1.firebaseapp.com",databaseURL:"https://ular-tangga-de2d1-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"ular-tangga-de2d1",storageBucket:"ular-tangga-de2d1.firebasestorage.app",messagingSenderId:"544984373656",appId:"1:544984373656:web:88af36ee68aeba8528b3ed"};

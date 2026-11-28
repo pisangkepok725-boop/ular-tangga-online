@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ff7a00"><link rel="icon" href="icon-192.png"><title>Ular Tangga Seru</title>
+<style>
+:root{--bg:#fff7e0;--card:#fff;--tx:#2b2b2b;--pri:#ff7a00;--b2:#ffe9b8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1a2b;--card:#2a2640;--tx:#f4f1ff;--b2:#3a3558}}
+:root[data-theme="dark"]{--bg:#1d1a2b;--card:#2a2640;--tx:#f4f1ff;--b2:#3a3558}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.v{display:none;max-width:560px;margin:auto;padding:14px;text-align:center}.v.on{display:block;animation:f .3s}
+@keyframes f{from{opacity:0;transform:translateY(8px)}}
+h1{font-size:2.2rem;margin:.2em 0}.logo{font-size:4.5rem;animation:b 2s infinite}@keyframes b{50%{transform:scale(1.12) rotate(-6deg)}}
+button{font:inherit;font-weight:700;border:0;border-radius:16px;padding:14px;margin:5px 0;width:100%;background:var(--pri);color:#fff;font-size:1.05rem;cursor:pointer;box-shadow:0 4px 0 #b35300}
+button:active{transform:translateY(3px);box-shadow:none}button.s{background:var(--b2);color:var(--tx);box-shadow:0 4px 0 #0002}button:disabled{opacity:.45}
+.card{background:var(--card);border-radius:18px;padding:14px;margin:10px 0;text-align:left}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:2px solid var(--b2);font:inherit;background:var(--bg);color:var(--tx)}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.chip{padding:8px 14px;border-radius:20px;background:var(--b2);cursor:pointer;font-weight:700}.chip.sel{background:var(--pri);color:#fff}
+.av{font-size:1.8rem;padding:6px 10px}
+#bw{position:relative;width:min(94vw,58vh,540px);aspect-ratio:1;margin:8px auto;border-radius:12px;overflow:hidden;border:4px solid var(--pri)}
+#bd{display:grid;grid-template:repeat(10,1fr)/repeat(10,1fr);width:100%;height:100%}
+#bd div{font-size:min(2.4vw,10px);padding:2px;text-align:left;opacity:.8;color:#333}
+#sv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tk{position:absolute;width:6.5%;height:6.5%;font-size:min(4.4vw,24px);display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);transition:left .22s,top .22s}
+#die{font-size:3rem;display:inline-block;width:72px;height:72px;line-height:72px;background:#fff;color:#222;border-radius:16px;box-shadow:0 3px 8px #0004}
+#die.r{animation:sp .15s infinite}@keyframes sp{to{transform:rotate(90deg)}}
+#pl{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}.pc{padding:5px 10px;border-radius:14px;background:var(--b2);font-size:.85rem}.pc.a{outline:3px solid var(--pri);font-weight:700}
+#ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}#ov.on{display:flex}
+#ov .card{text-align:center;width:min(90vw,380px);animation:f .4s}
+</style></head><body>
+<!-- HOME -->
+<div class="v on" id="home"><div class="logo">🐍🪜</div><h1>Ular Tangga Seru</h1>
+<div class="card" style="text-align:center"><span id="hav" style="font-size:2rem"></span> <b id="hnm"></b><br><small id="hst"></small></div>
+<button onclick="setup('ai')">▶ PLAY / VS KOMPUTER</button>
+<button onclick="setup('local')">👥 MULTIPLAYER LOKAL (1 HP)</button>
+<button class="s" onclick="show('prof')">👤 Profil &amp; Riwayat</button>
+<button class="s" onclick="show('set')">⚙️ Pengaturan</button>
+<button class="s" onclick="onlOpen()">🌐 Room Online</button></div>
+<div class="v" id="onl"><h1>🌐 Online</h1><div id="oerr" style="color:#e53935;font-weight:700"></div>
+<div id="omenu"><div class="card"><b>Buat Room</b><br>Jumlah pemain: <select id="omax"><option>2</option><option>3</option><option>4</option></select>
+<button onclick="onlCreate()">BUAT RUANGAN</button></div>
+<div class="card"><b>Masuk Room</b><input type="text" id="ocode" maxlength="5" placeholder="KODE" style="text-transform:uppercase"><button onclick="onlJoin()">MASUK</button></div></div>
+<div id="olob" style="display:none"><div class="card" style="text-align:center">Kode room<h1 id="ocd"></h1><button class="s" onclick="navigator.clipboard.writeText(ocd.textContent)">COPY</button></div>
+<div class="card" id="opl"></div>
+<div id="ost" style="display:none"><label><input type="checkbox" id="oex"> Harus pas ke 100</label> <label><input type="checkbox" id="osix" checked> Bonus 6</label><button onclick="onlStart()">MULAI</button></div></div>
+<button class="s" onclick="location.reload()">Kembali</button></div>
+<!-- SETUP -->
+<div class="v" id="setup"><h1 id="stt"></h1>
+<div class="card"><b>Jumlah pemain</b><div class="row" id="np"></div><br><div id="dfw"><b>Tingkat AI</b><div class="row" id="df"></div></div></div>
+<div class="card"><b>Aturan</b><label><br><input type="checkbox" id="exact"> Harus tepat angka untuk mencapai 100</label><label><br><input type="checkbox" id="six" checked> Bonus giliran jika dadu 6</label></div>
+<button onclick="start()">MULAI</button><button class="s" onclick="show('home')">Kembali</button></div>
+<!-- GAME -->
+<div class="v" id="game"><div id="pl"></div><div id="bw"><div id="bd"></div><svg id="sv" viewBox="0 0 100 100"></svg></div>
+<div id="st" style="min-height:1.6em;font-weight:700"></div><div id="die">🎲</div><br>
+<button id="rb" onclick="humanRoll()" style="max-width:300px">🎲 LEMPAR DADU</button>
+<div id="chat" class="row" style="display:none"><span id="cmsg" style="width:100%"></span><span class="chip" onclick="onlChat('Semangat!')">Semangat!</span><span class="chip" onclick="onlChat('Ayo!')">Ayo!</span><span class="chip" onclick="onlChat('Waduh!')">Waduh!</span><span class="chip" onclick="onlChat('GG!')">GG!</span></div>
+<button class="s" onclick="quit()" style="max-width:300px">Keluar</button></div>
+<!-- PROFILE -->
+<div class="v" id="prof"><h1>Profil</h1><div class="card"><b>Nama</b><input type="text" id="nm" maxlength="12"><br><br><b>Avatar</b><div class="row" id="avs"></div></div>
+<div class="card"><b>Statistik</b><div id="stats"></div></div><div class="card"><b>Riwayat (10 terakhir)</b><div id="hist"></div></div>
+<button onclick="saveProf()">Simpan</button></div>
+<!-- SETTINGS -->
+<div class="v" id="set"><h1>Pengaturan</h1><div class="card">
+<label><input type="checkbox" id="snd" onchange="cfg()"> Suara &amp; efek</label><br><br>
+<label><input type="checkbox" id="anim" onchange="cfg()"> Animasi cepat (hemat baterai)</label><br><br>
+<b>Tampilan</b><div class="row"><span class="chip" onclick="theme('auto')">Auto</span><span class="chip" onclick="theme('light')">Terang</span><span class="chip" onclick="theme('dark')">Gelap</span></div></div>
+<button onclick="show('home')">Kembali</button></div>
+<div id="ov"><div class="card"><div style="font-size:4rem">🏆</div><h2 id="wn"></h2><div id="rk"></div>
+<button onclick="start()">MAIN LAGI</button><button class="s" onclick="show('home');ov.classList.remove('on')">KEMBALI KE HOME</button></div></div>
+<script>
+const AV=['🐱','🐶','🦊','🐼','🐸','🦁','🐵','🐯'],COL=['#e53935','#1e88e5','#43a047','#fdd835'];
+const SN={16:6,47:26,49:11,56:53,62:19,64:60,87:24,93:73,95:75,98:78},LD={2:38,4:14,9:31,21:42,28:84,36:44,51:67,71:91,80:100};
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let P=load('ut_p',{n:'Pemain',a:0,g:0,w:0,h:[]}),C=load('ut_c',{snd:1,fast:0,th:'auto'}),mode='ai',np=2,df='Normal',S=null;
+function load(k,d){try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function show(id){document.querySelectorAll('.v').forEach(e=>e.classList.remove('on'));$(id).classList.add('on');
+ if(id=='home'){$('hav').textContent=AV[P.a];$('hnm').textContent=P.n;$('hst').textContent=`Main ${P.g} · Menang ${P.w} · Kalah ${P.g-P.w}`}
+ if(id=='prof')prof();if(id=='set'){$('snd').checked=!!C.snd;$('anim').checked=!!C.fast}}
+function prof(){$('nm').value=P.n;$('avs').innerHTML=AV.map((a,i)=>`<span class="chip av ${i==P.a?'sel':''}" onclick="P.a=${i};prof()">${a}</span>`).join('');
+ $('stats').textContent=`Permainan: ${P.g} | Menang: ${P.w} | Kalah: ${P.g-P.w}`;
+ $('hist').innerHTML=P.h.length?P.h.map(x=>`<div>${x}</div>`).join(''):'Belum ada pertandingan.'}
+function saveProf(){P.n=($('nm').value.trim()||'Pemain').slice(0,12);save('ut_p',P);show('home')}
+function cfg(){C.snd=$('snd').checked?1:0;C.fast=$('anim').checked?1:0;save('ut_c',C)}
+function theme(t){C.th=t;save('ut_c',C);applyTh()}
+function applyTh(){if(C.th=='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',C.th)}
+function info(){alert('Room online butuh server realtime (Firebase/Supabase) yang tidak bisa dijalankan dari halaman ini. Gunakan VS Komputer atau Multiplayer Lokal (gantian di satu HP).')}
+function setup(m){mode=m;$('stt').textContent=m=='ai'?'VS Komputer':'Multiplayer Lokal';$('dfw').style.display=m=='ai'?'':'none';
+ if(m=='ai'&&np<2)np=2;rch();show('setup')}
+function rch(){$('np').innerHTML=[2,3,4].map(n=>`<span class="chip ${n==np?'sel':''}" onclick="np=${n};rch()">${n}</span>`).join('');
+ $('df').innerHTML=['Mudah','Normal','Sulit'].map(d=>`<span class="chip ${d==df?'sel':''}" onclick="df='${d}';rch()">${d}</span>`).join('')}
+function xy(n){let r=Math.floor((n-1)/10),c=(n-1)%10;if(r%2)c=9-c;return[c*10+5,(9-r)*10+5]}
+function beep(f,d=.08){if(!C.snd)return;try{const a=beep.a=beep.a||new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+function drawBoard(){let h='';for(let r=9;r>=0;r--)for(let c=0;c<10;c++){const n=r*10+(r%2?9-c:c)+1;h+=`<div style="background:${(r+c)%2?'#ffe9b8':'#ffd98a'}">${n}</div>`}$('bd').innerHTML=h;
+ let s='';for(const[a,b]of Object.entries(LD)){const[x1,y1]=xy(+a),[x2,y2]=xy(b),dx=(y2-y1)/12,dy=-(x2-x1)/12;
+  s+=`<g stroke="#8d5a2b" stroke-width="1" stroke-linecap="round"><line x1="${x1-dx}" y1="${y1-dy}" x2="${x2-dx}" y2="${y2-dy}"/><line x1="${x1+dx}" y1="${y1+dy}" x2="${x2+dx}" y2="${y2+dy}"/></g>`;
+  for(let i=1;i<6;i++){const t=i/6;s+=`<line stroke="#8d5a2b" stroke-width=".8" x1="${x1+(x2-x1)*t-dx}" y1="${y1+(y2-y1)*t-dy}" x2="${x1+(x2-x1)*t+dx}" y2="${y1+(y2-y1)*t+dy}"/>`}}
+ for(const[a,b]of Object.entries(SN)){const[x1,y1]=xy(+a),[x2,y2]=xy(b),mx=(x1+x2)/2+(y2-y1)*.18,my=(y1+y2)/2-(x2-x1)*.18;
+  s+=`<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#2e7d32" stroke-width="2" stroke-linecap="round" opacity=".85"/><circle cx="${x1}" cy="${y1}" r="1.8" fill="#c62828"/>`}
+ $('sv').innerHTML=s}
+function start(){$('ov').classList.remove('on');const n=np;S={pl:[],t:0,busy:false,over:false,ex:$('exact').checked,six:$('six').checked,mv:0};
+ for(let i=0;i<n;i++){const ai=mode=='ai'&&i>0;S.pl.push({name:i==0&&mode=='ai'?P.n:ai?['Robo','Bolt','Zippy'][i-1]:(i==0?P.n:'Pemain '+(i+1)),av:i==0?AV[P.a]:AV[(P.a+i*2+1)%8],col:COL[i],pos:1,ai})}
+ if(mode=='online')S.pl=OPL.map((p,i)=>({...p,col:COL[i],pos:1,ai:false}));drawBoard();$('pl').innerHTML='';S.pl.forEach((p,i)=>{$('pl').insertAdjacentHTML('beforeend',`<span class="pc" id="pc${i}">${p.av} ${p.name}</span>`);
+  const k=document.createElement('div');k.className='tk';k.id='tk'+i;k.style.background=p.col;k.textContent=p.av;$('bw').appendChild(k)});
+ S.pl.forEach((p,i)=>place(i));show('game');turnUI()}
+function place(i){const[x,y]=xy(S.pl[i].pos),k=$('tk'+i),o=(i%2?1:-1)*(i>1?2.2:1.2);k.style.left=(x+o)+'%';k.style.top=(y+(i>1?2:-1.5))+'%'}
+function turnUI(){document.querySelectorAll('.pc').forEach((e,i)=>e.classList.toggle('a',i==S.t));const p=S.pl[S.t];
+ $('st').textContent=p.ai?`${p.name} sedang bermain...`:(S.pl.some(x=>x.ai)?'Giliranmu!':`Giliran ${p.name}`);const nm=p.ai||(mode=='online'&&p.uid!==window.myUid);$('rb').disabled=nm||S.busy;$('rb').textContent=nm?'Menunggu giliran...':'🎲 LEMPAR DADU';
+ if(p.ai&&!S.busy)setTimeout(()=>{if(S&&!S.over&&S.pl[S.t]===p&&!S.busy)doRoll()},({Mudah:1600,Normal:1000,Sulit:500})[df]*(C.fast?.5:1))}
+function humanRoll(){if(!S||S.busy||S.over||S.pl[S.t].ai)return;if(mode=='online')return onlRoll();doRoll()}
+async function doRoll(forced){if(S.busy||S.over)return;S.busy=true;$('rb').disabled=true;const me=S.t,p=S.pl[me],f=C.fast?.5:1;
+ $('die').classList.add('r');for(let i=0;i<6;i++){$('die').textContent=['⚀','⚁','⚂','⚃','⚄','⚅'][Math.floor(Math.random()*6)];beep(300+i*40,.05);await sleep(100*f)}
+ $('die').classList.remove('r');const d=forced||crypto.getRandomValues(new Uint8Array(1))[0]%6+1;$('die').textContent=['⚀','⚁','⚂','⚃','⚄','⚅'][d-1];$('st').textContent=`${p.name} dapat ${d}`;await sleep(350*f);
+ if(p.pos+d>100&&S.ex){$('st').textContent=`${p.name} butuh angka pas, tetap di ${p.pos}`}
+ else{for(let i=0;i<d&&p.pos<100;i++){p.pos++;place(me);beep(520,.06);await sleep(230*f)}
+  const j=SN[p.pos]||LD[p.pos];if(j){await sleep(300*f);const up=j>p.pos;$('st').textContent=up?`🪜 ${p.name} naik tangga!`:`🐍 ${p.name} digigit ular!`;beep(up?880:150,.3);p.pos=j;place(me);await sleep(600*f)}}
+ S.mv++;if(p.pos>=100){return win(me)}
+ S.busy=false;if(!(d==6&&S.six))S.t=(S.t+1)%S.pl.length;else $('st').textContent=`${p.name} dapat 6, main lagi!`;if(window.onTurnDone)onTurnDone(me);turnUI()}
+function win(i){S.over=true;const w=S.pl[i],hum=!w.ai;beep(900,.4);P.g++;if(mode=='online'?S.pl[i].uid===window.myUid:(i==0||mode=='local'))P.w++;
+ P.h.unshift(`${new Date().toLocaleDateString('id-ID')} · ${mode=='ai'?'VS AI':'Lokal'} · Pemenang: ${w.name}`);P.h=P.h.slice(0,10);save('ut_p',P);
+ $('wn').textContent=`${w.av} ${w.name} menang!`;$('rk').innerHTML=[...S.pl].sort((a,b)=>b.pos-a.pos).map((p,k)=>`<div>${k+1}. ${p.av} ${p.name} (kotak ${p.pos})</div>`).join('')+`<small>${S.mv} lemparan</small>`;$('ov').classList.add('on')}
+function quit(){if(confirm('Keluar dari permainan?')){S=null;show('home')}}
+applyTh();show('home');
+</script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script><script src="online.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
